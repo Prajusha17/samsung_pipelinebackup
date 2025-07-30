@@ -29,8 +29,11 @@ update_helm_yaml:
   image: alpine
   script:
     - apk add --no-cache git sed
-    - echo "📄 Updating image tag in values.yaml"
-    - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|g" deploymentrepo/myapp/values.yaml
+    - echo "📄 Cloning deploymentrepo..."
+    - git clone "https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git"
+    - cd deploymentrepo
+    - echo "📄 Updating image tag in values.yaml..."
+    - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|g" helm/myapp/values.yaml
     - echo "✅ Updated values.yaml content:"
     - cat helm/myapp/values.yaml
     - git config --global user.email "ci@gitlab.com"
@@ -48,5 +51,6 @@ deploy:
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
     - helm version
   script:
-    - echo "🚀 Deploying via Helm"
+    - echo "🚀 Deploying via Helm..."
     - helm upgrade --install myapp ./helm/myapp --namespace default --create-namespace
+
