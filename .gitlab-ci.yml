@@ -30,7 +30,7 @@ update_helm_yaml:
   script:
     - apk add --no-cache git sed
     - echo "📄 Updating image tag in values.yaml"
-    - sed -i "s|^\s*tag:.*|  tag: \"$CI_COMMIT_SHORT_SHA\"|g" helm/myapp/values.yaml
+    - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|g" deploymentrepo/myapp/values.yaml
     - echo "✅ Updated values.yaml content:"
     - cat helm/myapp/values.yaml
     - git config --global user.email "ci@gitlab.com"
