@@ -33,7 +33,7 @@ update_helm_yaml:
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
     - git add helm/myapp/values.yaml
-    - git commit -m "🤖 Auto-update Helm values with new image tag"
+    - git commit -m "🤖 Auto-update Helm values with new image tag" || echo "No changes to commit"
     - git push https://oauth2:$CI_JOB_TOKEN@gitlab.com/prajushar-group/deploymentrepo.git HEAD:main
 
 deploy:
