@@ -16,32 +16,34 @@ before_script:
   - echo "🔐 Logging in to GitLab Registry..."
   - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
 
+# 🛠️ Build and push Docker image
 build_image:
   stage: build
   script:
-    - echo "🛠️ Building Docker image..."
+    - echo "🧱 Building Docker image..."
     - docker build -t "$IMAGE_TAG" .
-    - echo "📤 Pushing image to registry..."
+    - echo "📤 Pushing Docker image to registry..."
     - docker push "$IMAGE_TAG"
 
+# ✏️ Update image tag in Helm values.yaml and push to GitLab repo
 update_helm_yaml:
   stage: update-yaml
-  image: alpine
+  image: alpine/git:latest
+  only:
+    - main
   script:
-    - apk add --no-cache git sed
-    - echo "📄 Cloning deploymentrepo..."
-    - git clone "https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git"
-    - cd deploymentrepo
-    - echo "📄 Updating image tag in values.yaml..."
-    - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|g" helm/myapp/values.yaml
-    - echo "✅ Updated values.yaml content:"
-    - cat helm/myapp/values.yaml
+    - echo "🔁 Cloning deployment repo..."
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
+    - git clone "https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git"
+    - cd deploymentrepo
+    - echo "🛠️ Updating tag in helm/myapp/values.yaml..."
+    - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|g" helm/myapp/values.yaml
     - git add helm/myapp/values.yaml
-    - git commit -m "🤖 Auto-update Helm values with new image tag: $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
+    - git commit -m "🤖 Auto-update Helm values with image tag: $CI_COMMIT_SHORT_SHA" || echo "No changes"
     - git push "https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git" HEAD:main
 
+# 🚀 Deploy updated chart to Kubernetes using Helm
 deploy:
   stage: deploy
   image: alpine/helm:3.14.0
@@ -51,6 +53,5 @@ deploy:
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
     - helm version
   script:
-    - echo "🚀 Deploying via Helm..."
+    - echo "🚀 Deploying via Helm"
     - helm upgrade --install myapp ./helm/myapp --namespace default --create-namespace
-
