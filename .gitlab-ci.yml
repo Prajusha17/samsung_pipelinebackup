@@ -30,23 +30,22 @@ update_helm_yaml:
   script:
     - apk add --no-cache git sed
     - echo "📄 Updating image tag in values.yaml"
-    - sed -i "s|tag:.*|tag: \"$CI_COMMIT_SHORT_SHA\"|g" helm/myapp/values.yaml
-    - echo "✅ Updated values.yaml content:"
+    - sed -i "s/tag:.*/tag: \"$CI_COMMIT_SHORT_SHA\"/" helm/myapp/values.yaml
+    - echo "✅ values.yaml after update:"
     - cat helm/myapp/values.yaml
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
     - git add helm/myapp/values.yaml
-    - git commit -m "🤖 Auto-update Helm values with new image tag: $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
+    - git commit -m "Update Helm tag to $CI_COMMIT_SHORT_SHA" || echo "Nothing to commit"
     - git push "https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git" HEAD:main
 
 deploy:
   stage: deploy
   image: alpine/helm:3.14.0
   before_script:
-    - apk add --no-cache bash curl git
+    - apk add --no-cache curl bash git
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
-    - helm version
   script:
-    - echo "🚀 Deploying via Helm"
+    - echo "🚀 Deploying using Helm"
     - helm upgrade --install myapp ./helm/myapp --namespace default --create-namespace
