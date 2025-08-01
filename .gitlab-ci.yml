@@ -51,13 +51,15 @@ update_yaml:
     - git commit -m "Update Helm tag to $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
     - git push origin HEAD:main
 
-deploy:
+ddeploy:
   stage: deploy
-  image: dtzar/helm-kubectl:3.14.0  # ✅ This image has both helm and sh/bash
-  before_script:
+  image: dtzar/helm-kubectl:3.14.0
+  services:
+    - docker:dind
+  script:
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
+    - rm -rf deploymentrepo  # <== Fix line
     - git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
-  script:
-    - echo "Deploying application using Helm..."
-    - helm upgrade --install myapp ./deploymentrepo/helm/myapp --namespace default --create-namespace
+    - cd deploymentrepo
+    - helm upgrade --install my-app ./helm-chart --namespace default
