@@ -62,13 +62,14 @@ deploy:
     - echo "Setting up kubeconfig"
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
-    - apk add --no-cache git curl
+    - echo "Using alpine/helm:3.14.0 image"
+    - helm version
   script:
-    - set -e
-    - echo "Cloning repo to get Helm chart"
+    - echo "Cloning repo to get Helm chart..."
     - git clone https://oauth2:${PUSH_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
-    - ls deploymentrepo/helm/
-    - echo "Deploying with Helm..."
-    - helm upgrade --install myapp ./deploymentrepo/helm/myapp --namespace default --create-namespace
+    - echo "Verifying chart contents..."
+    - ls deploymentrepo/helm/myapp
+    - echo "Deploying Helm chart..."
+    - helm upgrade --install myapp deploymentrepo/helm/myapp --namespace default --create-namespace
   only:
     - main
