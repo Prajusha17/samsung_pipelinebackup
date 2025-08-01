@@ -67,7 +67,7 @@ deploy:
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
   script:
     - set -e
-    - echo "Listing contents of chart directory:"
-    - ls myapp/
+    - echo "Listing chart directory..."
+    - ls deploymentrepo/myapp/
     - echo "Deploying with Helm..."
-    - helm upgrade --install myapp ./myapp --namespace default --create-namespace
+    - helm upgrade --install myapp deploymentrepo/myapp --namespace default --create-namespace
