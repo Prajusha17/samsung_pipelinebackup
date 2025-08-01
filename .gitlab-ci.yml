@@ -67,8 +67,7 @@ deploy:
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
   script:
     - set -e
-    - echo "Cloning repo to get Helm chart"
-    - git clone https://oauth2:${PUSH_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
-    - ls deploymentrepo/deploymentrepo/myapp/
+    - echo "Listing contents of chart directory:"
+    - ls myapp/
     - echo "Deploying with Helm..."
-    - helm upgrade --install myapp deploymentrepo/deploymentrepo/myapp --namespace default --create-namespace
+    - helm upgrade --install myapp ./myapp --namespace default --create-namespace
