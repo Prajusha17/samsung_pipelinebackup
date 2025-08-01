@@ -53,7 +53,7 @@ update_yaml:
 
 deploy:
   stage: deploy
-  image: alpine/helm:3.14.0
+  image: lachlanevenson/k8s-helm:v3.14.0
   services:
     - docker:dind
   variables:
@@ -62,14 +62,11 @@ deploy:
     - echo "Setting up kubeconfig"
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
-    - echo "Using alpine/helm:3.14.0 image"
-    - helm version
+    - apt-get update && apt-get install -y git curl || true
   script:
-    - echo "Cloning repo to get Helm chart..."
+    - set -e
+    - echo "Cloning repo to get Helm chart"
     - git clone https://oauth2:${PUSH_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
-    - echo "Verifying chart contents..."
-    - ls deploymentrepo/helm/myapp
-    - echo "Deploying Helm chart..."
-    - helm upgrade --install myapp deploymentrepo/helm/myapp --namespace default --create-namespace
-  only:
-    - main
+    - ls deploymentrepo/deploymentrepo/myapp
+    - echo "Deploying with Helm..."
+    - helm upgrade --install myapp ./deploymentrepo/deploymentrepo/myapp --namespace default --create-namespace
