@@ -58,6 +58,7 @@ deploy:
     - apk add --no-cache curl bash git
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
     - git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
   script:
     - echo "Deploying application using Helm..."
