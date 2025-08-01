@@ -44,15 +44,17 @@ update_yaml:
 
 deploy:
   stage: deploy
-  image: alpine:3.18
+  image: alpine:3.18  # ✅ Lightweight image
+
   before_script:
-    - apk add --no-cache curl git bash
+    - apk add --no-cache curl git bash        # ✅ Required tools
     - curl -sSL https://get.helm.sh/helm-v3.12.0-linux-amd64.tar.gz | tar -xz
-    - mv linux-amd64/helm /usr/local/bin/helm
+    - mv linux-amd64/helm /usr/local/bin/helm # ✅ Install Helm
     - mkdir -p ~/.kube
-    - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
+    - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config  # ✅ Write K8s config from CI variable
+
   script:
-    - set -e
+    - set -e                                   # ✅ Exit on error
     - echo "Listing chart directory..."
     - ls deploymentrepo/helm/myapp/
     - echo "Deploying with Helm..."
