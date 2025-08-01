@@ -25,18 +25,31 @@ build_image:
     - echo "Pushing image to GitLab container registry..."
     - docker push "$IMAGE_TAG"
 
+stages:
+  - update_helm_yaml
 
 update_helm_yaml:
-  stage: update
+  image: alpine:latest
+  stage: update_helm_yaml
+  services:
+    - docker:dind
+  before_script:
+    - apk add --no-cache git sed
   script:
-    - echo "Updating Helm values..."
-    - sed -i "s|image: .*|image: \"$IMAGE_TAG\"|" deploymentrepo/values.yaml
-    - echo "Committing changes..."
-    - git config --global user.email "$GITLAB_EMAIL"
-    - git config --global user.name "$GITLAB_USER"
-    - git add deploymentrepo/values.yaml
-    - git commit -m "Update image tag to $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
+    - echo "Cloning repo to update Helm values..."
+    - |
+      if [ ! -d "deploymentrepo" ]; then
+        git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
+      fi
+    - cd deploymentrepo
+    - git config user.email "prajushar@karunya.edu.in"
+    - git config user.name "Prajusha Rajkumar"
+    - sed -i "s/tag:.*/tag: \"$CI_COMMIT_SHORT_SHA\"/" helm/myapp/values.yaml
+    - sed -i "s/tag:.*/tag: \"$CI_COMMIT_SHORT_SHA\"/" deploymentrepo/myapp/values.yaml
+    - git add helm/myapp/values.yaml deploymentrepo/myapp/values.yaml
+    - git commit -m "Update Helm values with tag $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
     - git push origin main
+
 
 deploy:
   stage: deploy
