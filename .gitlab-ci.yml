@@ -29,21 +29,21 @@ build_image:
     - echo "Pushing Docker image..."
     - docker push "$IMAGE_TAG"
 update_helm_yaml:
-  stage: update_helm_yaml
+  stage: update-yaml
   image: alpine:latest
-  before_script:
-    - apk add --no-cache git sed
+  services:
+    - docker:dind
   script:
+    - apk add --no-cache git sed
     - echo "Updating Helm values.yaml..."
     - sed -i "s/__IMAGE_TAG__/$CI_COMMIT_SHORT_SHA/" deploymentrepo/helm/myapp/values.yaml
     - cd deploymentrepo
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
     - git remote set-url origin https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
-    - git checkout -B main  # ✅ This is the fix
     - git add helm/myapp/values.yaml
     - git commit -m "Update Helm tag to $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
-    - git push origin main
+    - git push origin HEAD:main
 
 deploy:
   stage: deploy
