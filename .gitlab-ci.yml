@@ -62,8 +62,9 @@ deploy:
     - echo "Setting up kubeconfig"
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
-    - apk add --no-cache git curl || true  # just in case some images don’t have apk
+    - apt-get update && apt-get install -y git curl || true
   script:
+    - set -e
     - echo "Cloning repo to get Helm chart"
     - git clone https://oauth2:${PUSH_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
     - ls deploymentrepo/helm/
