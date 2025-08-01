@@ -33,7 +33,7 @@ update_helm_yaml:
     - echo "Cloning repo to update Helm values..."
     - git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
     - cd deploymentrepo
-    - sed -i "s/tag:.*/tag: \"$CI_COMMIT_SHORT_SHA\"/" helm/myapp/values.yaml
+    - sed -i "s/__IMAGE_TAG__/$CI_COMMIT_SHORT_SHA/" helm/myapp/values.yaml  # make sure this path is correct
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
     - git add helm/myapp/values.yaml
@@ -47,6 +47,7 @@ deploy:
     - apk add --no-cache curl bash git
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
+    - git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
   script:
     - echo "Deploying application using Helm..."
     - helm upgrade --install myapp ./deploymentrepo/helm/myapp --namespace default --create-namespace
