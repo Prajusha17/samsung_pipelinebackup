@@ -51,15 +51,22 @@ update_yaml:
     - git commit -m "Update Helm tag to $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
     - git push origin HEAD:main
 
-ddeploy:
+deploy:
   stage: deploy
-  image: dtzar/helm-kubectl:3.14.0
+  image: lachlanevenson/k8s-helm:latest  # ✅ Docker + Helm in one image
   services:
     - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - apk add --no-cache curl git docker  # ✅ Ensure docker is available
   script:
+    - echo "Logging into GitLab container registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
-    - rm -rf deploymentrepo  # <== Fix line
+    - rm -rf deploymentrepo
     - git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
     - cd deploymentrepo
     - helm upgrade --install my-app ./helm-chart --namespace default
