@@ -9,13 +9,12 @@ variables:
 
 stages:
   - build
-  - update-yaml
+  - update_helm_yaml
   - deploy
 
 before_script:
   - echo "Logging into GitLab container registry..."
   - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-  
 
 build_image:
   stage: build
@@ -25,22 +24,15 @@ build_image:
     - echo "Pushing image to GitLab container registry..."
     - docker push "$IMAGE_TAG"
 
-stages:
-  - update_helm_yaml
-
 update_helm_yaml:
-  image: alpine:latest
   stage: update_helm_yaml
-  services:
-    - docker:dind
+  image: alpine:latest
   before_script:
     - apk add --no-cache git sed
   script:
     - echo "Cloning repo to update Helm values..."
-    - |
-      if [ ! -d "deploymentrepo" ]; then
-        git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
-      fi
+    - rm -rf deploymentrepo || true
+    - git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
     - cd deploymentrepo
     - git config user.email "prajushar@karunya.edu.in"
     - git config user.name "Prajusha Rajkumar"
@@ -50,7 +42,6 @@ update_helm_yaml:
     - git commit -m "Update Helm values with tag $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
     - git push origin main
 
-
 deploy:
   stage: deploy
   image: alpine/helm:3.14.0
@@ -58,6 +49,7 @@ deploy:
     - apk add --no-cache curl bash git
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
+    - rm -rf deploymentrepo || true
     - git clone https://oauth2:${CI_JOB_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
   script:
     - echo "Deploying application using Helm..."
