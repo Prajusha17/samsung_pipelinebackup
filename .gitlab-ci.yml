@@ -50,8 +50,7 @@ update_yaml:
     - git add helm/myapp/values.yaml
     - git commit -m "Update Helm tag to $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
     - git push origin HEAD:main
-
-deploy:
+  deploy:
   stage: deploy
   image: alpine:3.18
   services:
@@ -68,6 +67,6 @@ deploy:
   script:
     - set -e
     - echo "Listing chart directory..."
-    - ls deploymentrepo/myapp/
+    - ls deploymentapi/helm-charts/myapp/
     - echo "Deploying with Helm..."
-    - helm upgrade --install myapp deploymentrepo/myapp --namespace default --create-namespace
+    - helm upgrade --install myapp deploymentapi/helm-charts/myapp --namespace default --create-namespace
