@@ -42,15 +42,15 @@ update_yaml:
     - git commit -m "Update Helm tag to $CI_COMMIT_SHORT_SHA" || echo "No changes to commit"
     - git push origin HEAD:main
 
-:
-  deploy:
+deploy:
   stage: deploy
   tags:
-    - local  # This must match the tag on your runner
+    - local  # Make sure this matches your config.toml
   image: dtzar/helm-kubectl:3.14.0
   before_script:
     - mkdir -p ~/.kube
-    - echo "$KUBECONFIG_DATA" | base64 -d > "$HOME/.kube/config"
+    - echo "$KUBECONFIG_DATA" | base64 -d > ~/.kube/config
+    - head -10 ~/.kube/config
   script:
     - echo "Deploying application using Helm..."
     - helm upgrade --install myapp ./helm/myapp --namespace default --create-namespace
