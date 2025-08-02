@@ -51,7 +51,6 @@ deploy:
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > "$HOME/.kube/config"
     - head -10 "$HOME/.kube/config"
-    - git clone https://oauth2:${PUSH_TOKEN}@gitlab.com/prajushar-group/deploymentrepo.git
   script:
     - echo "Deploying application using Helm..."
-    - helm upgrade --install myapp ./deployment-api/deploymentrepo/helm/myapp --namespace default --create-namespace
+    - helm upgrade --install myapp ./helm/myapp --namespace default --create-namespace
