@@ -45,8 +45,8 @@ update_yaml:
 deploy:
   stage: deploy
   tags:
-    - local
-  image: dtzar/helm-kubectl:3.14.0
+    - prajurunner  # Match your Docker runner tag
+  image: dtzar/helm-kubectl:3.14.0  # Contains both helm and kubectl
   before_script:
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_DATA" | base64 -d > "$HOME/.kube/config"
